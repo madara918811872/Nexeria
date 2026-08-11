@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+<title>Nexeria — Study Once. Remember Forever.</title>
+<meta name="description" content="Nexeria is an intelligent study companion — track sessions, manage subjects and chapters, and stay on top of revision with a 21-day cycle built for how memory actually works." />
+<meta name="theme-color" content="#05070D" />
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+<link rel="apple-touch-icon" href="icons/icon-192.png" />
+<link rel="manifest" href="manifest.json" />
+
+<!-- Open Graph -->
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Nexeria — Study Once. Remember Forever." />
+<meta property="og:description" content="An intelligent study companion with session tracking, subject &amp; chapter organization, and a 21-day revision cycle." />
+<meta property="og:image" content="icons/logo-full.png" />
+
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Nexeria — Study Once. Remember Forever." />
+<meta name="twitter:description" content="An intelligent study companion with session tracking, subject &amp; chapter organization, and a 21-day revision cycle." />
+<meta name="twitter:image" content="icons/logo-full.png" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<div id="app">
+
+  <a href="#mainContent" class="skip-link">Skip to main content</a>
+
+  <!-- Sidebar -->
+  <nav class="sidebar" aria-label="Main navigation">
+    <div class="brand"><img src="icons/icon-192.png" class="brand-logo-icon" alt="Nexeria logo" />Nex<b>eria</b></div>
+    <ul class="nav-list" id="navList" role="list">
+      <li data-view="dashboard" class="nav-item active" role="button" tabindex="0" aria-label="Dashboard" aria-current="page"><span class="nav-ic" aria-hidden="true">⌂</span>Dashboard</li>
+      <li data-view="subjects" class="nav-item" role="button" tabindex="0" aria-label="Subjects"><span class="nav-ic" aria-hidden="true">▤</span>Subjects</li>
+      <li data-view="revisions" class="nav-item" role="button" tabindex="0" aria-label="Revisions"><span class="nav-ic" aria-hidden="true">🔄</span>Revisions</li>
+      <li data-view="exams" class="nav-item" role="button" tabindex="0" aria-label="Exams"><span class="nav-ic" aria-hidden="true">📝</span>Exams</li>
+      <li data-view="calendar" class="nav-item" role="button" tabindex="0" aria-label="Calendar"><span class="nav-ic" aria-hidden="true">📅</span>Calendar</li>
+      <li data-view="analytics" class="nav-item" role="button" tabindex="0" aria-label="Analytics"><span class="nav-ic" aria-hidden="true">📊</span>Analytics</li>
+      <li data-view="profile" class="nav-item" role="button" tabindex="0" aria-label="Profile"><span class="nav-ic" aria-hidden="true">👤</span>Profile</li>
+      <li data-view="settings" class="nav-item" role="button" tabindex="0" aria-label="Settings"><span class="nav-ic" aria-hidden="true">⚙</span>Settings</li>
+    </ul>
+    <div class="sidebar-footer">
+      <div class="level-chip">
+        <span id="sbLevelNum">Lv 1</span>
+        <div class="level-track"><div class="level-fill" id="sbLevelFill"></div></div>
+      </div>
+    </div>
+  </nav>
+  <div id="drawerScrim" class="drawer-scrim"></div>
+
+  <!-- Main -->
+  <main class="main" id="mainContent">
+    <header class="topbar">
+      <button id="hamburgerBtn" class="icon-btn only-mobile" aria-label="Open menu">☰</button>
+      <div class="topbar-title" id="topbarTitle">Dashboard</div>
+      <div class="topbar-actions">
+        <button id="themeToggle" class="icon-btn" aria-label="Toggle dark or light theme">☾</button>
+      </div>
+    </header>
+
+    <!-- ================== DASHBOARD ================== -->
+    <section id="view-dashboard" class="view active">
+      <div id="examBanner" class="exam-banner" style="display:none;">
+        <div class="exam-banner-info">
+          <span class="exam-banner-label">Upcoming Exam</span>
+          <h2 id="examBannerName">—</h2>
+          <p class="muted" id="examBannerDate">—</p>
+        </div>
+        <div class="exam-countdown" id="examBannerCountdown">
+          <div><b id="ecDays">0</b><small>Days</small></div>
+          <div><b id="ecHours">0</b><small>Hrs</small></div>
+          <div><b id="ecMins">0</b><small>Mins</small></div>
+          <div><b id="ecSecs">0</b><small>Secs</small></div>
+        </div>
+      </div>
+
+      <div class="greet-row">
+        <div><h1 id="greetText">Good evening!</h1><p class="muted">Let's make today count.</p></div>
+        <div class="date-pill" id="dateToday">—</div>
+      </div>
+
+      <div class="grid grid-3">
+        <div class="card glow-card">
+          <div class="card-head"><span class="card-eyebrow">Today's Study</span></div>
+          <div class="progress-row">
+            <div class="ring-wrap">
+              <svg viewBox="0 0 120 120" class="ring"><circle cx="60" cy="60" r="52" class="ring-bg"/><circle cx="60" cy="60" r="52" class="ring-fg" id="goalRing"/></svg>
+              <div class="ring-center"><div id="goalPercent">0%</div><div class="ring-label">of goal</div></div>
+            </div>
+            <div class="progress-stats">
+              <div class="pstat"><span id="todayTime">0m</span><small>Today</small></div>
+              <div class="pstat"><span id="sessionsToday">0</span><small>Sessions</small></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card glow-card">
+          <div class="card-head"><span class="card-eyebrow">Streak & XP</span></div>
+          <div class="stat-strip">
+            <div class="mini-stat"><div class="mini-ic">🔥</div><div><b id="curStreak">0</b><small>Days</small></div></div>
+            <div class="mini-stat"><div class="mini-ic">✦</div><div><b id="totalXp">0</b><small>Total</small></div></div>
+          </div>
+          <div class="xp-bar-wrap">
+            <div class="xp-bar-label"><span id="levelName">Lv 1</span><span id="xpToNext">0/200</span></div>
+            <div class="xp-track"><div class="xp-fill" id="xpFill"></div></div>
+          </div>
+        </div>
+
+        <div class="card glow-card">
+          <div class="card-head"><span class="card-eyebrow">Overview</span></div>
+          <div class="stat-strip">
+            <div class="mini-stat"><div class="mini-ic">📚</div><div><b id="totalSubjects">0</b><small>Subjects</small></div></div>
+            <div class="mini-stat"><div class="mini-ic">📖</div><div><b id="totalChapters">0</b><small>Chapters</small></div></div>
+            <div class="mini-stat"><div class="mini-ic">🔄</div><div><b id="dueRevisions">0</b><small>Due</small></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="quick-actions">
+        <button class="qa-btn primary" id="startSessionBtn"><span>▶</span>Start Session</button>
+        <button class="qa-btn" id="addSubjectQuickBtn"><span>+</span>Add Subject</button>
+        <button class="qa-btn" id="viewRevisionsBtn"><span>🔄</span>Revisions Due</button>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><span class="card-eyebrow">Due for Revision (21-Day Cycle)</span></div>
+        <div id="dueRevisionsList" class="list-empty">All caught up!</div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><span class="card-eyebrow">Recent Sessions</span></div>
+        <div id="recentSessionsList" class="list-empty">No sessions yet.</div>
+      </div>
+    </section>
+
+    <!-- ================== SUBJECTS ================== -->
+    <section id="view-subjects" class="view">
+      <div class="view-header"><h1>Subjects & Chapters</h1><button class="qa-btn primary sm" id="addSubjectBtn"><span>+</span>Add Subject</button></div>
+      <div class="subjects-layout">
+        <div id="subjectRail" class="subject-rail"></div>
+        <div id="chapterPane" class="chapter-pane"><div class="empty-state"><div class="empty-emoji">📚</div><p>Select a subject to view chapters.</p></div></div>
+      </div>
+    </section>
+
+    <!-- ================== REVISIONS ================== -->
+    <section id="view-revisions" class="view">
+      <div class="view-header"><h1>Revisions Due</h1></div>
+      <div id="revisionsList" class="list-empty">No chapters due for revision.</div>
+    </section>
+
+    <!-- ================== EXAMS ================== -->
+    <section id="view-exams" class="view">
+      <div class="view-header"><h1>Exams</h1><button class="qa-btn primary sm" id="addExamBtn"><span>+</span>Add Exam</button></div>
+      <div id="examsList" class="list-empty">No exams yet.</div>
+    </section>
+
+    <!-- ================== CALENDAR ================== -->
+    <section id="view-calendar" class="view">
+      <div class="view-header"><h1>Calendar</h1></div>
+      <div class="calendar-wrap">
+        <div class="calendar-header">
+          <button id="prevMonth" class="cal-nav">◀</button>
+          <h2 id="calTitle">August 2026</h2>
+          <button id="nextMonth" class="cal-nav">▶</button>
+        </div>
+        <div class="weekdays">
+          <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+        </div>
+        <div id="calendarGrid" class="calendar-grid"></div>
+      </div>
+      <div id="calendarHistory" class="card" style="margin-top:20px;"><div class="card-head"><span class="card-eyebrow">Activity</span></div><div id="historyList"></div></div>
+    </section>
+
+    <!-- ================== ANALYTICS ================== -->
+    <section id="view-analytics" class="view">
+      <div class="view-header"><h1>Analytics</h1></div>
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-head"><span class="card-eyebrow">Study Time</span></div>
+          <div style="display:flex; gap:20px; padding:10px 0;">
+            <div><b id="weekHours">0h</b><small>This Week</small></div>
+            <div><b id="monthHours">0h</b><small>This Month</small></div>
+            <div><b id="totalHours">0h</b><small>Total</small></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-eyebrow">Topics</span></div>
+          <div id="subjectStats"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span class="card-eyebrow">Mastery by Chapter</span></div>
+        <div id="masteryList"></div>
+      </div>
+    </section>
+
+    <!-- ================== PROFILE ================== -->
+    <section id="view-profile" class="view">
+      <div class="view-header"><h1>Profile</h1></div>
+
+      <div class="card glow-card profile-hero">
+        <button class="profile-avatar-wrap" id="avatarUploadBtn" aria-label="Change profile photo">
+          <div class="profile-avatar" id="profileAvatar">S</div>
+          <span class="avatar-edit-badge">📷</span>
+        </button>
+        <input type="file" id="avatarFileInput" accept="image/*" style="display:none;" />
+        <div class="profile-info">
+          <div class="profile-name-row">
+            <h2 id="profileName">Student</h2>
+            <button class="icon-mini" id="editNameBtn" aria-label="Edit your name">✎</button>
+          </div>
+          <input id="profileNameInput" class="input profile-name-input" type="text" placeholder="Your name" style="display:none;" />
+          <p class="muted" id="profileJoinDate">Joined recently</p>
+          <button class="link-sm" id="removeAvatarBtn" style="display:none;">Remove photo</button>
+        </div>
+        <div class="profile-level">
+          <div id="profileLevelName">Beginner · Lv 1</div>
+          <div class="xp-track"><div class="xp-fill" id="profileXpFill"></div></div>
+          <small id="profileXpText" class="muted">0 / 200 XP</small>
+        </div>
+      </div>
+
+      <button class="qa-btn primary full" id="shareProgressBtn"><span>📤</span>Share My Progress</button>
+
+      <div class="grid grid-3">
+        <div class="card"><div class="profile-stat"><b id="profTotalHours">0h</b><small>Total Study Time</small></div></div>
+        <div class="card"><div class="profile-stat"><b id="profTotalSessions">0</b><small>Total Sessions</small></div></div>
+        <div class="card"><div class="profile-stat"><b id="profTotalRevisions">0</b><small>Revisions Done</small></div></div>
+        <div class="card"><div class="profile-stat"><b id="profCurStreak">0</b><small>Current Streak</small></div></div>
+        <div class="card"><div class="profile-stat"><b id="profLongStreak">0</b><small>Longest Streak</small></div></div>
+        <div class="card"><div class="profile-stat"><b id="profStudyDays">0</b><small>Total Study Days</small></div></div>
+        <div class="card"><div class="profile-stat"><b id="profSubjects">0</b><small>Subjects</small></div></div>
+        <div class="card"><div class="profile-stat"><b id="profChapters">0</b><small>Chapters</small></div></div>
+        <div class="card"><div class="profile-stat"><b id="profAvgQuiz">—</b><small>Avg Revision Confidence</small></div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><span class="card-eyebrow">Badges Earned</span><span class="muted" id="badgeCount">0 / 0</span></div>
+        <div id="badgeGrid" class="badge-grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><span class="card-eyebrow">Achievements</span></div>
+        <div id="achievementList"></div>
+      </div>
+    </section>
+
+    <!-- ================== SETTINGS ================== -->
+    <section id="view-settings" class="view">
+      <div class="view-header"><h1>Settings</h1></div>
+      <div class="card">
+        <div class="card-head"><span class="card-eyebrow">Study Goal</span></div>
+        <div class="goal-chip-row" id="goalChipRow">
+          <button class="chip" data-mins="30">30m</button>
+          <button class="chip" data-mins="60">1h</button>
+          <button class="chip" data-mins="120">2h</button>
+          <button class="chip" data-mins="180">3h</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span class="card-eyebrow">Appearance</span></div>
+        <div class="goal-chip-row" id="themeChipRow">
+          <button class="chip" data-theme="dark">Dark</button>
+          <button class="chip" data-theme="light">Light</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span class="card-eyebrow">Timer</span></div>
+        <div class="settings-row">
+          <span>Timer sound</span>
+          <label class="switch"><input type="checkbox" id="timerSoundToggle" checked><span class="switch-track"></span></label>
+        </div>
+        <div class="settings-row">
+          <span>Keep screen awake during session</span>
+          <label class="switch"><input type="checkbox" id="wakeLockToggle"><span class="switch-track"></span></label>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span class="card-eyebrow">Notifications</span></div>
+        <div class="settings-row">
+          <span>Enable notifications</span>
+          <label class="switch"><input type="checkbox" id="notifToggle"><span class="switch-track"></span></label>
+        </div>
+        <div class="settings-row">
+          <span>Revision reminders (21-day cycle)</span>
+          <label class="switch"><input type="checkbox" id="notifRevisionToggle" checked><span class="switch-track"></span></label>
+        </div>
+        <div class="settings-row">
+          <span>Daily goal reminder</span>
+          <label class="switch"><input type="checkbox" id="notifGoalToggle" checked><span class="switch-track"></span></label>
+        </div>
+        <div class="settings-row">
+          <span>Upcoming exam reminder</span>
+          <label class="switch"><input type="checkbox" id="notifExamToggle" checked><span class="switch-track"></span></label>
+        </div>
+      </div>
+      <div class="card" id="cloudSyncCard">
+        <div class="card-head"><span class="card-eyebrow">Cloud Sync (Optional)</span></div>
+
+        <div id="signedOutView">
+          <p class="muted" style="font-size:12.5px; margin-bottom:14px; line-height:1.5;">
+            Nexeria works fully offline with local storage. Sign in with Google if you'd also like a cloud backup you can restore from on another device.
+          </p>
+          <button class="qa-btn primary full" id="googleSignInBtn">
+            <svg width="16" height="16" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3c-1.6 4.7-6.1 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l6-6C34 5.1 29.3 3 24 3 12.4 3 3 12.4 3 24s9.4 21 21 21 21-9.4 21-21c0-1.4-.1-2.8-.4-4.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.6 15.6 18.9 13 24 13c3.1 0 5.8 1.1 8 3l6-6C34 5.1 29.3 3 24 3c-7.7 0-14.3 4.3-17.7 10.7z"/><path fill="#4CAF50" d="M24 45c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 36.2 26.7 37 24 37c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.6 40.5 16.2 45 24 45z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.2 4.3-4.1 5.6l6.2 5.2C40.7 36 44 30.5 44 24c0-1.4-.1-2.8-.4-3.5z"/></svg>
+            Sign in with Google
+          </button>
+        </div>
+
+        <div id="signedInView" style="display:none;">
+          <div class="cloud-account-row">
+            <div class="cloud-avatar" id="cloudAvatar">?</div>
+            <div>
+              <b id="cloudEmail">—</b>
+              <small class="muted" id="cloudSyncStatus">Not synced yet</small>
+            </div>
+          </div>
+          <div class="settings-actions">
+            <button class="qa-btn sm primary" id="backupNowBtn">☁️ Backup to Cloud</button>
+            <button class="qa-btn sm" id="restoreNowBtn">⬇️ Restore from Cloud</button>
+            <button class="qa-btn sm danger" id="signOutBtn">Sign Out</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span class="card-eyebrow">Data</span></div>
+        <div class="settings-actions">
+          <button class="qa-btn sm" id="exportDataBtn">Export Data (JSON)</button>
+          <button class="qa-btn sm" id="importDataBtn">Import Backup</button>
+          <input type="file" id="importFileInput" accept=".json" style="display:none;" />
+          <button class="qa-btn sm danger" id="resetDataBtn">Reset All Data</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span class="card-eyebrow">Information &amp; Support</span></div>
+        <div class="settings-link-list">
+          <button class="settings-link" data-view="about">ℹ️ About Nexeria<span>›</span></button>
+          <button class="settings-link" data-view="faq">❓ FAQ<span>›</span></button>
+          <button class="settings-link" data-view="contact">✉️ Contact<span>›</span></button>
+          <button class="settings-link" data-view="feedback">💬 Feedback<span>›</span></button>
+          <button class="settings-link" data-view="whatsnew">✨ What's New<span>›</span></button>
+          <button class="settings-link" data-view="privacy">🔒 Privacy Policy<span>›</span></button>
+          <button class="settings-link" data-view="terms">📄 Terms &amp; Conditions<span>›</span></button>
+          <button class="settings-link" data-view="appinfo">📱 App Information<span>›</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================== ABOUT ================== -->
+    <section id="view-about" class="view">
+      <button class="back-link" data-view="settings">‹ Back to Settings</button>
+      <div class="info-hero">
+        <div class="info-hero-logo"><img src="icons/icon-512.png" alt="Nexeria logo" /></div>
+        <h1>Nexeria</h1>
+        <p class="muted">Study Once. Remember Forever.</p>
+        <span class="version-chip">Current Version · V3</span>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><span class="card-eyebrow">Our Mission</span></div>
+        <p class="info-text">Nexeria exists to help students build consistent study habits that actually stick. We help you manage subjects, organize chapters, track every study session, and revise effectively using a 21-day revision cycle built on how memory actually works — so you walk into exams prepared, not panicked.</p>
+        <p class="info-text">Nexeria is completely free for students. Quality study tools shouldn't sit behind a paywall — our goal is to make focused, structured studying accessible to everyone, regardless of what coaching or resources they have access to.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><span class="card-eyebrow">Main Features</span></div>
+        <div class="feature-grid">
+          <div class="feature-card"><div class="feature-ic">⏱️</div><b>Study Session Timer</b><small>Tracks focused study time down to the second</small></div>
+          <div class="feature-card"><div class="feature-ic">🔄</div><b>Background Timer</b><small>Keeps counting even if you switch apps or lock your phone</small></div>
+          <div class="feature-card"><div class="feature-ic">🔥</div><b>Study Streaks</b><small>Stay consistent with daily streak tracking</small></div>
+          <div class="feature-card"><div class="feature-ic">📚</div><b>Subject Management</b><small>Organize unlimited subjects with custom colors &amp; icons</small></div>
+          <div class="feature-card"><div class="feature-ic">📖</div><b>Chapter Management</b><small>Break subjects into chapters, edit or delete anytime</small></div>
+          <div class="feature-card"><div class="feature-ic">📝</div><b>Exam Countdown</b><small>Live countdown to your next exam, right on the dashboard</small></div>
+          <div class="feature-card"><div class="feature-ic">🔁</div><b>21-Day Revision System</b><small>Auto-scheduled revision cycles per chapter, forever</small></div>
+          <div class="feature-card"><div class="feature-ic">✅</div><b>Revision Check-ins</b><small>Rate your confidence and close the loop on every revision</small></div>
+          <div class="feature-card"><div class="feature-ic">📊</div><b>Analytics Dashboard</b><small>Study time, mastery, and subject breakdowns</small></div>
+          <div class="feature-card"><div class="feature-ic">📅</div><b>Calendar</b><small>See your study history at a glance</small></div>
+          <div class="feature-card"><div class="feature-ic">🏆</div><b>XP &amp; Achievements</b><small>Level up and unlock badges as you study</small></div>
+          <div class="feature-card"><div class="feature-ic">📲</div><b>PWA Offline Support</b><small>Install it like an app — works with no internet</small></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><span class="card-eyebrow">Why Choose Nexeria</span></div>
+        <ul class="info-list">
+          <li>Clean, distraction-free interface — no ads, no clutter</li>
+          <li>Works fully offline once installed</li>
+          <li>Mobile-first design that feels native on your phone</li>
+          <li>Smart revision planning instead of guesswork</li>
+          <li>Built by a student, for students</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><span class="card-eyebrow">Future Vision</span></div>
+        <p class="info-text">More educational tools and AI-powered learning features are on the roadmap — including smarter revision testing and personalized study recommendations — while keeping Nexeria focused on what matters: helping students actually remember what they study.</p>
+      </div>
+      <footer class="app-footer">
+        <div class="footer-brand"><img src="icons/icon-192.png" class="footer-logo-icon" alt="Nexeria logo" />Nex<b>eria</b></div>
+        <p class="muted">Study Once. Remember Forever.</p>
+        <p class="footer-version">Version V3</p>
+        <div class="footer-links">
+          <button data-view="about">About</button>
+          <button data-view="privacy">Privacy Policy</button>
+          <button data-view="terms">Terms &amp; Conditions</button>
+          <button data-view="faq">FAQ</button>
+          <button data-view="contact">Contact</button>
+          <button data-view="feedback">Feedback</button>
+        </div>
+        <p class="footer-copyright">© 2026 Nexeria. All Rights Reserved.</p>
+      </footer>
+    </section>
+
+    <!-- ================== CONTACT ================== -->
+    <section id="view-contact" class="view">
+      <button class="back-link" data-view="settings">‹ Back to Settings</button>
+      <div class="view-header"><h1>Contact Us</h1></div>
+
+      <div class="grid grid-2">
+        <div class="card contact-card">
+          <div class="card-head"><span class="card-eyebrow">Email</span></div>
+          <p class="contact-value" id="contactEmail1">shadaanuchiha@gmail.com</p>
+          <div class="settings-actions">
+            <button class="qa-btn sm" data-copy="shadaanuchiha@gmail.com">Copy Email</button>
+            <a class="qa-btn sm primary" href="mailto:shadaanuchiha@gmail.com">Send Email</a>
+          </div>
+        </div>
+        <div class="card contact-card">
+          <div class="card-head"><span class="card-eyebrow">Email (Trading)</span></div>
+          <p class="contact-value" id="contactEmail2">fxtradershadaan@gmail.com</p>
+          <div class="settings-actions">
+            <button class="qa-btn sm" data-copy="fxtradershadaan@gmail.com">Copy Email</button>
+            <a class="qa-btn sm primary" href="mailto:fxtradershadaan@gmail.com">Send Email</a>
+          </div>
+        </div>
+        <div class="card contact-card">
+          <div class="card-head"><span class="card-eyebrow">Phone</span></div>
+          <p class="contact-value" id="contactPhone">+91 8240531704</p>
+          <div class="settings-actions">
+            <button class="qa-btn sm" data-copy="+91 8240531704">Copy Number</button>
+            <a class="qa-btn sm primary" href="tel:+918240531704">Call Now</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><span class="card-eyebrow">Send Feedback</span></div>
+        <label class="field-label" for="contactName">Name</label>
+        <input id="contactName" class="input" type="text" placeholder="Your name" />
+        <label class="field-label" for="contactEmailInput">Email</label>
+        <input id="contactEmailInput" class="input" type="email" placeholder="you@example.com" />
+        <label class="field-label" for="contactSubject">Subject</label>
+        <input id="contactSubject" class="input" type="text" placeholder="What's this about?" />
+        <label class="field-label" for="contactMessage">Message</label>
+        <textarea id="contactMessage" class="input" rows="4" placeholder="Tell us what's on your mind..."></textarea>
+        <button class="qa-btn primary full" id="sendContactBtn">Send Feedback</button>
+      </div>
+      <footer class="app-footer">
+        <div class="footer-brand"><img src="icons/icon-192.png" class="footer-logo-icon" alt="Nexeria logo" />Nex<b>eria</b></div>
+        <p class="muted">Study Once. Remember Forever.</p>
+        <p class="footer-version">Version V3</p>
+        <div class="footer-links">
+          <button data-view="about">About</button>
+          <button data-view="privacy">Privacy Policy</button>
+          <button data-view="terms">Terms &amp; Conditions</button>
+          <button data-view="faq">FAQ</button>
+          <button data-view="contact">Contact</button>
+          <button data-view="feedback">Feedback</button>
+        </div>
+        <p class="footer-copyright">© 2026 Nexeria. All Rights Reserved.</p>
+      </footer>
+    </section>
+
+    <!-- ================== PRIVACY POLICY ================== -->
+    <section id="view-privacy" class="view">
+      <button class="back-link" data-view="settings">‹ Back to Settings</button>
+      <div class="view-header"><h1>Privacy Policy</h1></div>
+      <div class="card legal-card">
+        <p class="muted" style="margin-bottom:16px;">Last updated: 2026</p>
+
+        <h3>Introduction</h3>
+        <p>Nexeria ("we", "the app") is a study companion built to help students organize their learning. This policy explains what information the app handles and how it's used. We built Nexeria to respect your privacy by design — most of your data never leaves your device.</p>
+
+        <h3>Information Stored</h3>
+        <p>Nexeria stores the information you enter directly: your name, subjects, chapters, study sessions, exam dates, revision history, and app preferences. We do not require you to create an account or provide personal identifying information to use the app.</p>
+
+        <h3>Local Storage Usage</h3>
+        <p>All study data is stored locally on your device using your browser's IndexedDB and localStorage. This means your data stays on your phone or computer unless you explicitly export it. Uninstalling the app or clearing your browser data will remove this information.</p>
+
+        <h3>Study Data</h3>
+        <p>Your subjects, chapters, session history, revision cycles, and quiz/revision confidence ratings are used solely to power features within the app — like your streaks, XP, analytics, and revision reminders. This data is never transmitted to us or sold to any third party.</p>
+
+        <h3>Notifications</h3>
+        <p>If you enable notifications, permission is used only to send study reminders — revision due dates, daily goal nudges, and upcoming exam alerts. We do not use notifications for marketing or any purpose outside supporting your study routine.</p>
+
+        <h3>Analytics Data</h3>
+        <p>Any analytics shown inside the app (study hours, mastery percentages, streaks) are calculated entirely from your local data and displayed only to you. Nexeria does not currently send usage analytics to an external server.</p>
+
+        <h3>Cookies</h3>
+        <p>Nexeria does not use tracking cookies. Google Fonts may be loaded from Google's servers for typography, which is subject to Google's own privacy practices.</p>
+
+        <h3>Third-Party Services</h3>
+        <p>The app currently does not integrate third-party analytics, advertising, or tracking services. If this changes in the future, this policy will be updated to reflect it before the change takes effect.</p>
+
+        <h3>Data Security</h3>
+        <p>Because your data lives on your own device, its security depends in part on your device's security (passcode, encryption, etc.). We recommend keeping your device protected and periodically exporting a backup of your data.</p>
+
+        <h3>User Control</h3>
+        <p>You are always in control of your data. You can export a full backup at any time from Settings, import a previous backup, or permanently reset all data from within the app.</p>
+
+        <h3>Children's Privacy</h3>
+        <p>Nexeria is built with students of all ages in mind, including school-age users. We do not knowingly collect personal information beyond what a user voluntarily enters into the app, and no data is shared externally.</p>
+
+        <h3>Future Cloud Sync</h3>
+        <p>We may introduce optional cloud sync in a future update to support multi-device access. If introduced, it will be opt-in, clearly explained, and this policy will be updated before it becomes available.</p>
+
+        <h3>Changes to This Policy</h3>
+        <p>We may update this Privacy Policy as the app evolves. Material changes will be reflected here with an updated "last updated" date.</p>
+
+        <h3>Contact Information</h3>
+        <p>Questions about this policy can be sent to <a href="mailto:shadaanuchiha@gmail.com">shadaanuchiha@gmail.com</a>.</p>
+      </div>
+      <footer class="app-footer">
+        <div class="footer-brand"><img src="icons/icon-192.png" class="footer-logo-icon" alt="Nexeria logo" />Nex<b>eria</b></div>
+        <p class="muted">Study Once. Remember Forever.</p>
+        <p class="footer-version">Version V3</p>
+        <div class="footer-links">
+          <button data-view="about">About</button>
+          <button data-view="privacy">Privacy Policy</button>
+          <button data-view="terms">Terms &amp; Conditions</button>
+          <button data-view="faq">FAQ</button>
+          <button data-view="contact">Contact</button>
+          <button data-view="feedback">Feedback</button>
+        </div>
+        <p class="footer-copyright">© 2026 Nexeria. All Rights Reserved.</p>
+      </footer>
+    </section>
+
+    <!-- ================== TERMS & CONDITIONS ================== -->
+    <section id="view-terms" class="view">
+      <button class="back-link" data-view="settings">‹ Back to Settings</button>
+      <div class="view-header"><h1>Terms &amp; Conditions</h1></div>
+      <div class="card legal-card">
+        <p class="muted" style="margin-bottom:16px;">Last updated: 2026</p>
+
+        <h3>Acceptance of Terms</h3>
+        <p>By using Nexeria, you agree to these Terms &amp; Conditions. If you don't agree, please don't use the app.</p>
+
+        <h3>Educational Purpose</h3>
+        <p>Nexeria is designed as a study organization and revision-tracking tool. It is intended to support your learning process, not to replace teachers, coursework, or official exam preparation materials.</p>
+
+        <h3>User Responsibilities</h3>
+        <p>You're responsible for the accuracy of the information you enter (subjects, chapters, notes, etc.) and for keeping your device secure, since your study data is stored locally on it.</p>
+
+        <h3>Proper Usage</h3>
+        <p>Please use Nexeria only for its intended purpose — personal study organization. Do not attempt to misuse, reverse-engineer, or disrupt the app's functionality.</p>
+
+        <h3>Intellectual Property</h3>
+        <p>The Nexeria name, design, and codebase are the property of its developer. You're welcome to use the app for personal study; redistribution or commercial resale without permission isn't allowed.</p>
+
+        <h3>Updates</h3>
+        <p>Nexeria may be updated periodically to add features, fix bugs, or improve performance. Continued use of the app after an update means you accept the updated version.</p>
+
+        <h3>Availability</h3>
+        <p>As a Progressive Web App, Nexeria works offline once installed, but initial installation and updates require an internet connection. We don't guarantee uninterrupted availability of any future server-based features.</p>
+
+        <h3>Limitation of Liability</h3>
+        <p>Nexeria is provided "as is." While we work to keep it reliable, we're not liable for any data loss, missed revisions, or exam outcomes related to use of the app. Please keep your own backups of important data using the Export feature.</p>
+
+        <h3>Account System (Future)</h3>
+        <p>Nexeria does not currently require an account. If an optional account system is introduced later (e.g., for cloud sync), separate terms will apply and will be presented before you opt in.</p>
+
+        <h3>Termination (Future)</h3>
+        <p>If account-based features are introduced, we reserve the right to suspend access in cases of misuse. Currently, since there are no accounts, this simply means you can stop using the app and delete your local data at any time.</p>
+
+        <h3>Governing Law</h3>
+        <p>These terms are governed by the laws of India, without regard to conflict of law principles.</p>
+
+        <h3>Contact Information</h3>
+        <p>Questions about these terms can be sent to <a href="mailto:shadaanuchiha@gmail.com">shadaanuchiha@gmail.com</a>.</p>
+      </div>
+      <footer class="app-footer">
+        <div class="footer-brand"><img src="icons/icon-192.png" class="footer-logo-icon" alt="Nexeria logo" />Nex<b>eria</b></div>
+        <p class="muted">Study Once. Remember Forever.</p>
+        <p class="footer-version">Version V3</p>
+        <div class="footer-links">
+          <button data-view="about">About</button>
+          <button data-view="privacy">Privacy Policy</button>
+          <button data-view="terms">Terms &amp; Conditions</button>
+          <button data-view="faq">FAQ</button>
+          <button data-view="contact">Contact</button>
+          <button data-view="feedback">Feedback</button>
+        </div>
+        <p class="footer-copyright">© 2026 Nexeria. All Rights Reserved.</p>
+      </footer>
+    </section>
+
+    <!-- ================== FAQ ================== -->
+    <section id="view-faq" class="view">
+      <button class="back-link" data-view="settings">‹ Back to Settings</button>
+      <div class="view-header"><h1>Frequently Asked Questions</h1></div>
+      <div class="card">
+        <div class="accordion" id="faqAccordion">
+          <div class="accordion-item">
+            <button class="accordion-head">How do I start a study session?<span class="accordion-arrow">›</span></button>
+            <div class="accordion-body"><p>Tap "Start Session" on the Dashboard or the center button in the bottom nav, pick a subject (and optionally a chapter), then hit Begin. The timer starts immediately.</p></div>
+          </div>
+          <div class="accordion-item">
+            <button class="accordion-head">How does the 21-day revision cycle work?<span class="accordion-arrow">›</span></button>
+            <div class="accordion-body"><p>Every time you study a chapter in a session, a 21-day countdown starts for that chapter. When it's due, it shows up under "Due for Revision." Completing a revision immediately starts the next 21-day cycle — this repeats forever, so nothing gets forgotten.</p></div>
+          </div>
+          <div class="accordion-item">
+            <button class="accordion-head">How do streaks work?<span class="accordion-arrow">›</span></button>
+            <div class="accordion-body"><p>Any day you study 15 minutes or more counts as a qualifying day. Study on consecutive days to build your streak. Miss a day and it resets — but your longest streak is saved forever.</p></div>
+          </div>
+          <div class="accordion-item">
+            <button class="accordion-head">Can I use the app offline?<span class="accordion-arrow">›</span></button>
+            <div class="accordion-body"><p>Yes. Once installed, Nexeria works fully offline — starting sessions, viewing subjects, tracking revisions, and checking analytics all work without internet.</p></div>
+          </div>
+          <div class="accordion-item">
+            <button class="accordion-head">Does the timer continue if I lock my phone?<span class="accordion-arrow">›</span></button>
+            <div class="accordion-body"><p>Yes. The timer is based on real timestamps, not a running counter, so it stays accurate even if you switch apps, lock your phone, or the app gets closed in the background.</p></div>
+          </div>
+          <div class="accordion-item">
+            <button class="accordion-head">Can I add unlimited subjects?<span class="accordion-arrow">›</span></button>
+            <div class="accordion-body"><p>Yes, there's no limit on subjects or chapters. Organize your studies however makes sense for you.</p></div>
+          </div>
+          <div class="accordion-item">
+            <button class="accordion-head">Can I edit study sessions?<span class="accordion-arrow">›</span></button>
+            <div class="accordion-body"><p>Chapters can be edited or deleted anytime from the Subjects tab. Individual past sessions aren't editable yet, but this is on the roadmap.</p></div>
+          </div>
+          <div class="accordion-item">
+            <button class="accordion-head">How do I back up my data?<span class="accordion-arrow">›</span></button>
+            <div class="accordion-body"><p>Go to Settings → Export Data (JSON) to download a full backup. Use Import Backup on any device to restore it.</p></div>
+          </div>
+          <div class="accordion-item">
+            <button class="accordion-head">Is Nexeria free?<span class="accordion-arrow">›</span></button>
+            <div class="accordion-body"><p>Yes, completely free for students, with no ads.</p></div>
+          </div>
+          <div class="accordion-item">
+            <button class="accordion-head">How do I contact support?<span class="accordion-arrow">›</span></button>
+            <div class="accordion-body"><p>Head to the Contact page from Settings, or email <a href="mailto:shadaanuchiha@gmail.com">shadaanuchiha@gmail.com</a> directly.</p></div>
+          </div>
+        </div>
+      </div>
+      <footer class="app-footer">
+        <div class="footer-brand"><img src="icons/icon-192.png" class="footer-logo-icon" alt="Nexeria logo" />Nex<b>eria</b></div>
+        <p class="muted">Study Once. Remember Forever.</p>
+        <p class="footer-version">Version V3</p>
+        <div class="footer-links">
+          <button data-view="about">About</button>
+          <button data-view="privacy">Privacy Policy</button>
+          <button data-view="terms">Terms &amp; Conditions</button>
+          <button data-view="faq">FAQ</button>
+          <button data-view="contact">Contact</button>
+          <button data-view="feedback">Feedback</button>
+        </div>
+        <p class="footer-copyright">© 2026 Nexeria. All Rights Reserved.</p>
+      </footer>
+    </section>
+
+    <!-- ================== FEEDBACK ================== -->
+    <section id="view-feedback" class="view">
+      <button class="back-link" data-view="settings">‹ Back to Settings</button>
+      <div class="view-header"><h1>Feedback</h1></div>
+      <div class="card">
+        <div class="card-head"><span class="card-eyebrow">Rate Nexeria</span></div>
+        <div class="star-row" id="feedbackStars" style="font-size:32px;">
+          <span data-v="1">★</span><span data-v="2">★</span><span data-v="3">★</span><span data-v="4">★</span><span data-v="5">★</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span class="card-eyebrow">Category</span></div>
+        <div class="goal-chip-row" id="feedbackCategoryRow">
+          <button class="chip" data-cat="Bug Report">Bug Report</button>
+          <button class="chip" data-cat="Feature Request">Feature Request</button>
+          <button class="chip" data-cat="UI Suggestion">UI Suggestion</button>
+          <button class="chip" data-cat="Performance Issue">Performance Issue</button>
+          <button class="chip" data-cat="Other">Other</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span class="card-eyebrow">Your Message</span></div>
+        <textarea id="feedbackMessage" class="input" rows="4" placeholder="Tell us what's working, what's not, or what you'd love to see..."></textarea>
+        <button class="qa-btn primary full" id="submitFeedbackBtn">Submit Feedback</button>
+      </div>
+      <footer class="app-footer">
+        <div class="footer-brand"><img src="icons/icon-192.png" class="footer-logo-icon" alt="Nexeria logo" />Nex<b>eria</b></div>
+        <p class="muted">Study Once. Remember Forever.</p>
+        <p class="footer-version">Version V3</p>
+        <div class="footer-links">
+          <button data-view="about">About</button>
+          <button data-view="privacy">Privacy Policy</button>
+          <button data-view="terms">Terms &amp; Conditions</button>
+          <button data-view="faq">FAQ</button>
+          <button data-view="contact">Contact</button>
+          <button data-view="feedback">Feedback</button>
+        </div>
+        <p class="footer-copyright">© 2026 Nexeria. All Rights Reserved.</p>
+      </footer>
+    </section>
+
+    <!-- ================== WHAT'S NEW ================== -->
+    <section id="view-whatsnew" class="view">
+      <button class="back-link" data-view="settings">‹ Back to Settings</button>
+      <div class="view-header"><h1>What's New</h1></div>
+
+      <div class="card changelog-card">
+        <div class="changelog-badge">✨ Current Version</div>
+        <h2>V3</h2>
+        <ul class="info-list">
+          <li>Study Session Timer</li>
+          <li>Background Timer (survives app close, phone lock, and app switching)</li>
+          <li>Subject Management with custom icons &amp; colors</li>
+          <li>Chapter Tracking with edit &amp; delete</li>
+          <li>Exam Countdown banner on the Dashboard</li>
+          <li>Calendar with study history</li>
+          <li>Analytics Dashboard</li>
+          <li>21-Day Revision System with confidence-based check-ins</li>
+          <li>XP System &amp; Levels</li>
+          <li>Achievements &amp; Badges</li>
+          <li>Offline Support</li>
+          <li>Installable PWA</li>
+          <li>About, Privacy Policy, Terms, FAQ, Contact, Feedback &amp; App Info pages</li>
+        </ul>
+      </div>
+
+      <div class="card changelog-card">
+        <div class="changelog-badge muted-badge">V2</div>
+        <ul class="info-list">
+          <li>Editable and deletable chapters</li>
+          <li>Persistent timer across app restarts</li>
+          <li>Profile name editing moved to Profile page</li>
+          <li>Removed placeholder quiz in favor of an honest confidence-based revision check-in</li>
+        </ul>
+      </div>
+
+      <div class="card changelog-card">
+        <div class="changelog-badge muted-badge">V1</div>
+        <ul class="info-list">
+          <li>Initial release — dashboard, timer, subjects, chapters, sessions, streaks, XP</li>
+        </ul>
+      </div>
+      <footer class="app-footer">
+        <div class="footer-brand"><img src="icons/icon-192.png" class="footer-logo-icon" alt="Nexeria logo" />Nex<b>eria</b></div>
+        <p class="muted">Study Once. Remember Forever.</p>
+        <p class="footer-version">Version V3</p>
+        <div class="footer-links">
+          <button data-view="about">About</button>
+          <button data-view="privacy">Privacy Policy</button>
+          <button data-view="terms">Terms &amp; Conditions</button>
+          <button data-view="faq">FAQ</button>
+          <button data-view="contact">Contact</button>
+          <button data-view="feedback">Feedback</button>
+        </div>
+        <p class="footer-copyright">© 2026 Nexeria. All Rights Reserved.</p>
+      </footer>
+    </section>
+
+    <!-- ================== APP INFORMATION ================== -->
+    <section id="view-appinfo" class="view">
+      <button class="back-link" data-view="settings">‹ Back to Settings</button>
+      <div class="view-header"><h1>App Information</h1></div>
+      <div class="card">
+        <div class="about-row"><span>App Name</span><span class="muted">Nexeria</span></div>
+        <div class="about-row"><span>Version</span><span class="muted">V3</span></div>
+        <div class="about-row"><span>Platform</span><span class="muted">Progressive Web App (PWA)</span></div>
+        <div class="about-row"><span>Developer</span><span class="muted">Shadaan Uchiha</span></div>
+        <div class="about-row"><span>Support Email</span><span class="muted">shadaanuchiha@gmail.com</span></div>
+        <div class="about-row"><span>Support Email (Trading)</span><span class="muted">fxtradershadaan@gmail.com</span></div>
+        <div class="about-row"><span>Support Phone</span><span class="muted">+91 8240531704</span></div>
+        <div class="about-row"><span>Current Build</span><span class="muted">Stable</span></div>
+        <div class="about-row"><span>License</span><span class="muted">All Rights Reserved</span></div>
+      </div>
+      <footer class="app-footer">
+        <div class="footer-brand"><img src="icons/icon-192.png" class="footer-logo-icon" alt="Nexeria logo" />Nex<b>eria</b></div>
+        <p class="muted">Study Once. Remember Forever.</p>
+        <p class="footer-version">Version V3</p>
+        <div class="footer-links">
+          <button data-view="about">About</button>
+          <button data-view="privacy">Privacy Policy</button>
+          <button data-view="terms">Terms &amp; Conditions</button>
+          <button data-view="faq">FAQ</button>
+          <button data-view="contact">Contact</button>
+          <button data-view="feedback">Feedback</button>
+        </div>
+        <p class="footer-copyright">© 2026 Nexeria. All Rights Reserved.</p>
+      </footer>
+    </section>
+
+  </main>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav" aria-label="Mobile navigation">
+    <button data-view="dashboard" class="bn-item active"><span>⌂</span>Home</button>
+    <button data-view="subjects" class="bn-item"><span>▤</span>Subjects</button>
+    <button id="bottomStartBtn" class="bn-item bn-cta"><span>▶</span></button>
+    <button data-view="profile" class="bn-item"><span>👤</span>Profile</button>
+    <button data-view="settings" class="bn-item"><span>⚙</span>Settings</button>
+  </nav>
+</div>
+
+<canvas id="confettiCanvas" style="position:fixed; inset:0; pointer-events:none; z-index:200; display:none;"></canvas>
+
+<!-- ================== MODALS ================== -->
+
+<!-- Start Session Modal -->
+<div id="startModal" class="modal-scrim" role="dialog" aria-modal="true" aria-labelledby="startModalTitle">
+  <div class="modal">
+    <div class="modal-head"><h2 id="startModalTitle">Start Study Session</h2><button class="modal-close" data-close="startModal">✕</button></div>
+    <label class="field-label" for="sessSubjectSelect">Subject</label>
+        <select id="sessSubjectSelect" class="input"></select>
+    <label class="field-label" for="sessChapterSelect">Chapter</label>
+        <select id="sessChapterSelect" class="input"><option value="">— No specific chapter —</option></select>
+    <label class="field-label" for="sessGoal">Goal (optional)</label>
+        <input id="sessGoal" class="input" type="text" placeholder="e.g., Practice 10 problems" />
+    <button class="qa-btn primary full" id="confirmStartBtn">Begin Session</button>
+  </div>
+</div>
+
+<!-- Timer Modal -->
+<div id="timerModal" class="modal-scrim" role="dialog" aria-modal="true" aria-labelledby="timerModalTitle">
+  <div class="modal timer-modal">
+    <h2 id="timerModalTitle" class="sr-only">Study Timer</h2>
+    <div class="timer-subject" id="timerSubjectLabel">Study Session</div>
+    <div class="timer-display" id="timerDisplay">00:00:00</div>
+    <div class="timer-controls">
+      <button class="tbtn" id="pauseResumeBtn">Pause</button>
+      <button class="tbtn primary" id="finishSessionBtn">Finish</button>
+    </div>
+    <button class="link-sm cancel-link" id="cancelSessionBtn">Cancel</button>
+  </div>
+</div>
+
+<!-- Session Summary Modal -->
+<div id="summaryModal" class="modal-scrim" role="dialog" aria-modal="true" aria-labelledby="summaryModalTitle">
+  <div class="modal">
+    <div class="modal-head"><h2 id="summaryModalTitle">Session Complete 🎉</h2></div>
+    <div class="summary-grid">
+      <div><b id="sumTime">0m</b><small>Duration</small></div>
+      <div><b id="sumXp">+0</b><small>XP</small></div>
+    </div>
+    <label class="field-label">Focus rating</label>
+    <div class="star-row" id="focusStars">
+      <span data-v="1">★</span><span data-v="2">★</span><span data-v="3">★</span><span data-v="4">★</span><span data-v="5">★</span>
+    </div>
+    <button class="qa-btn primary full" id="saveSessionBtn">Save Session</button>
+  </div>
+</div>
+
+<!-- Add Subject Modal -->
+<div id="subjectModal" class="modal-scrim" role="dialog" aria-modal="true" aria-labelledby="subjectModalTitle">
+  <div class="modal">
+    <div class="modal-head"><h2 id="subjectModalTitle">New Subject</h2><button class="modal-close" data-close="subjectModal">✕</button></div>
+    <label class="field-label" for="newSubjectName">Name</label>
+        <input id="newSubjectName" class="input" type="text" placeholder="e.g., Physics" />
+    <label class="field-label">Icon</label>
+    <div class="icon-picker" id="iconPicker"></div>
+    <label class="field-label">Color</label>
+    <div class="color-picker" id="colorPicker"></div>
+    <button class="qa-btn primary full" id="saveSubjectBtn">Add Subject</button>
+  </div>
+</div>
+
+<!-- Add Chapter Modal -->
+<div id="chapterModal" class="modal-scrim" role="dialog" aria-modal="true" aria-labelledby="chapterModalTitle">
+  <div class="modal">
+    <div class="modal-head"><h2 id="chapterModalTitle">New Chapter</h2><button class="modal-close" data-close="chapterModal">✕</button></div>
+    <label class="field-label" for="newChapterName">Name</label>
+        <input id="newChapterName" class="input" type="text" placeholder="e.g., Laws of Motion" />
+    <label class="field-label">Difficulty</label>
+    <div class="goal-chip-row" id="difficultyRow">
+      <button class="chip" data-diff="Easy">Easy</button>
+      <button class="chip" data-diff="Medium">Medium</button>
+      <button class="chip" data-diff="Hard">Hard</button>
+    </div>
+    <button class="qa-btn primary full" id="saveChapterBtn">Add Chapter</button>
+    <button class="qa-btn danger full" id="deleteChapterBtn" style="display:none;">Delete Chapter</button>
+  </div>
+</div>
+
+<!-- Mark Revision Complete Modal -->
+<div id="revisionCompleteModal" class="modal-scrim" role="dialog" aria-modal="true" aria-labelledby="revisionCompleteModalTitle">
+  <div class="modal">
+    <div class="modal-head"><h2 id="revisionCompleteModalTitle">Complete Revision</h2><button class="modal-close" data-close="revisionCompleteModal">✕</button></div>
+    <p class="muted" id="revisionChapterLabel" style="margin-bottom:4px;">Chapter name</p>
+    <label class="field-label">How confident do you feel about this chapter now?</label>
+    <div class="star-row" id="revConfidenceStars">
+      <span data-v="1">★</span><span data-v="2">★</span><span data-v="3">★</span><span data-v="4">★</span><span data-v="5">★</span>
+    </div>
+    <label class="field-label" for="revStruggleNotes">What did you struggle with? (optional)</label>
+    <textarea id="revStruggleNotes" class="input" rows="2" placeholder="e.g., Kept mixing up the formula..."></textarea>
+    <button class="qa-btn primary full" id="saveRevisionCompleteBtn">Mark Revision Complete</button>
+    <p class="muted" style="font-size:11.5px; margin-top:10px; text-align:center;">This starts a fresh 21-day cycle for this chapter.</p>
+  </div>
+</div>
+
+<!-- Add Exam Modal -->
+<div id="examModal" class="modal-scrim" role="dialog" aria-modal="true" aria-labelledby="examModalTitle">
+  <div class="modal">
+    <div class="modal-head"><h2 id="examModalTitle">New Exam</h2><button class="modal-close" data-close="examModal">✕</button></div>
+    <label class="field-label" for="newExamName">Name</label>
+        <input id="newExamName" class="input" type="text" placeholder="e.g., Physics Midterm" />
+    <label class="field-label" for="newExamDate">Date</label>
+        <input id="newExamDate" class="input" type="date" />
+    <label class="field-label" for="newExamTime">Time (optional)</label>
+        <input id="newExamTime" class="input" type="time" />
+    <button class="qa-btn primary full" id="saveExamBtn">Add Exam</button>
+  </div>
+</div>
+
+<!-- Badge Unlock Modal -->
+<div id="badgeUnlockModal" class="modal-scrim" role="dialog" aria-modal="true" aria-labelledby="badgeUnlockModalTitle">
+  <div class="modal badge-unlock-modal">
+    <div class="badge-unlock-icon" id="badgeUnlockIcon">🏆</div>
+    <h2 id="badgeUnlockModalTitle">Badge Unlocked!</h2>
+    <p id="badgeUnlockName" class="muted">First Session</p>
+    <p id="badgeUnlockDesc" class="muted" style="font-size:12.5px;"></p>
+    <button class="qa-btn primary full" data-close="badgeUnlockModal">Nice!</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<!-- Share Progress Card Modal -->
+<div id="shareCardModal" class="modal-scrim" role="dialog" aria-modal="true" aria-labelledby="shareCardModalTitle">
+  <div class="modal share-card-modal">
+    <div class="modal-head"><h2 id="shareCardModalTitle">Share Your Progress</h2><button class="modal-close" data-close="shareCardModal">✕</button></div>
+    <div class="share-card-preview-wrap">
+      <canvas id="shareCanvas" width="1080" height="1920"></canvas>
+      <div id="shareCardLoading" class="share-card-loading">Generating…</div>
+    </div>
+    <div class="share-card-actions">
+      <button class="qa-btn primary full" id="downloadShareCardBtn">⬇️ Download Image</button>
+      <button class="qa-btn full" id="nativeShareCardBtn" style="display:none;">📤 Share</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<svg style="display:none;">
+  <defs>
+    <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#5B9CFF"/><stop offset="100%" stop-color="#1D4ED8"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
